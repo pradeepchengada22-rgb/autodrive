@@ -1,0 +1,70 @@
+name: autodrive-openenv
+version: "1.0.0"
+description: >
+  Autonomous driving RL environment with speed control,
+  safety scoring, and event handling.
+
+environment:
+  entry_point: env.driving_env:DrivingEnv
+  actions:
+    - accelerate
+    - brake
+    - maintain
+  observation:
+    speed:
+      type: float
+      description: Current vehicle speed (km/h)
+    target_speed:
+      type: float
+      description: Target speed to maintain (km/h)
+    distance:
+      type: float
+      description: Distance to obstacle ahead (m)
+    ttc:
+      type: float
+      description: Time to collision in seconds
+
+tasks:
+  - name: easy
+    description: Straight road, maintain target speed
+    entry_point: env.tasks:get_task
+    args:
+      task_name: easy
+    grader: env.grader:grade
+    max_steps: 50
+
+  - name: medium
+    description: Speed control with obstacles, safe following distance
+    entry_point: env.tasks:get_task
+    args:
+      task_name: medium
+    grader: env.grader:grade
+    max_steps: 75
+
+  - name: hard
+    description: Emergency braking and pedestrian avoidance
+    entry_point: env.tasks:get_task
+    args:
+      task_name: hard
+    grader: env.grader:grade
+    max_steps: 100
+
+agent:
+  entry_point: inference:main
+  inference_script: inference.py
+
+reward:
+  min: -200.0
+  max: 100.0
+  description: >
+    Step reward = 0.6*speed_score + 0.3*smoothness - overspeed_penalty.
+    Safety bonus up to +100. Collision penalty -200. Near miss -0.1/event.
+
+metadata:
+  author: your-hf-username
+  tags:
+    - autonomous-driving
+    - safety
+    - real-world
+    - openenv
+  license: MIT
